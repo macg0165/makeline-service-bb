@@ -1,8 +1,13 @@
-# Use an official Golang runtime as a parent image
+ # Use an official Golang runtime as a parent image
 FROM golang:1.27-alpine AS builder
 
 # Set the working directory to /app
 WORKDIR /app
+
+# Copy the go.mod and go.sum files to the working directory
+COPY go.mod .
+COPY go.sum .
+RUN go mod download
 
 # Set the build argument for the app version number
 ARG APP_VERSION=0.1.0
@@ -15,6 +20,8 @@ RUN go build -ldflags "-X main.version=$APP_VERSION" -o main .
 
 # Run the app on alpine
 FROM alpine:latest AS runner
+
+RUN apk add --no-cache ca-certificates
 
 ARG APP_VERSION=0.1.0
 
